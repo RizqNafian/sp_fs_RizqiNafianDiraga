@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/lib/prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String    @id @default(uuid()) @db.Uuid
+  email       String    @unique
+  password    String 
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  projects    Project[]
+  memberships Membership[]
+  tasks       Task[]
+}
+
+model Project {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    
+  owner       User      @relation(fields: [ownerid], references: [id], onDelete: Cascade)
+  ownerid     String    @db.Uuid
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt 
+  memberships Membership[]
+  tasks       Task[]
+}
+
+model Membership {
+  id          String    @id @default(uuid()) @db.Uuid
+  user        User      @relation(fields: [userid], references: [id], onDelete: Cascade)
+  userid      String    @db.Uuid
+  project     Project   @relation(fields: [projectid], references: [id], onDelete: Cascade)
+  projectid   String    @db.Uuid
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt 
+}
+
+model Task {
+  id          String      @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+  status      TaskStatus  @default(TODO)
+  project     Project     @relation(fields: [projectid], references: [id], onDelete: Cascade)
+  projectid   String      @db.Uuid
+  assignee    User        @relation(fields: [assigneeid], references: [id], onDelete: Cascade)
+  assigneeid  String      @db.Uuid
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt 
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
